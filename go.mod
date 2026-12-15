@@ -1,3 +1,4 @@
+// Deprecated: llm-tools is retired. See the README for the tools that replace it.
 module github.com/samestrin/llm-tools
 
 go 1.24.0

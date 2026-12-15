@@ -24,5 +24,5 @@ Install a successor from its own repository. Each one documents its installer, i
 
 ## The last binary
 
-Nothing in the Paperclip stack calls `llm-support` any more: `td-stats` reads technical-debt READMEs with `atcr debt filter`. The last `llm-tools` binary builds from [`bee4124`](https://github.com/samestrin/llm-tools/commit/bee4124384c1e407deacfe57962d82b2482718b7), `Add --axi TOON output to llm-semantic (#77)`. `main` has one later commit, `7802edf` (a fetch fix), and the latest release is `v1.8.3`.
+Nothing in the Paperclip stack calls `llm-support` any more: `td-stats` reads technical-debt READMEs with `atcr debt filter`. The final release is [`v1.9.0`](https://github.com/samestrin/llm-tools/releases/tag/v1.9.0). It holds every change on `main`, and no later release will follow.
 
