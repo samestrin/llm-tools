@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-15
+
+This is the final release. `llm-tools` is retired; the README lists the tools that replace it.
+
+### Deprecated
+
+- **The `github.com/samestrin/llm-tools` module is deprecated** — `go.mod` now carries a `// Deprecated:` comment, so `go get` and `go list -m -u` warn and point to the README.
+
 ### Fixed
 
 #### llm-support
