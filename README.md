@@ -1,213 +1,28 @@
 # llm-tools
 
-> **The missing standard library for Agentic Workflows.**
-> *Native Go. Single Binary. 100x Faster than Python.*
+> **Retired.** This repository is no longer developed. The tools it carried now live in separate repositories, each with its own release and install.
 
-[![Go Version](https://img.shields.io/github/go-mod/go-version/samestrin/llm-tools)](https://go.dev/)
-[![License](https://img.shields.io/github/license/samestrin/llm-tools)](LICENSE)
-[![Build Status](https://img.shields.io/github/actions/workflow/status/samestrin/llm-tools/test.yml?branch=main)](https://github.com/samestrin/llm-tools/actions)
-[![Release](https://img.shields.io/github/v/release/samestrin/llm-tools)](https://github.com/samestrin/llm-tools/releases/latest)
+`llm-tools` was one Go module with three command-line tools — `llm-support`, `llm-filesystem` and `llm-semantic` — and their MCP servers. It has been split up. Nothing here is the current version of any of them, and no install instruction on this page tells you to install a binary from this repository.
 
-## ⚡ Why this exists
+## What to use instead
 
-LLM Agents need to be fast. Waiting 400ms for a Python script or 100ms for Node.js to spin up just to read a file kills the flow of an autonomous loop.
+| Old (`llm-tools`) | Use instead | What changed |
+|---|---|---|
+| `llm-support` file, search, data and project commands: `catfiles`, `count`, `detect`, `discover-tests`, `git-changes`, `git-context`, `grep`, `highest`, `math`, `multiexists`, `multigrep`, `repo-root`, `runtime`, `stats`, `template`, `tree`, `yaml get`, `yaml set`, `yaml multiget`, `yaml multiset`, `json query`, `markdown headers`, `markdown section`, `markdown frontmatter`, `markdown tasks` | [`llm-data-axi`](https://github.com/samestrin/llm-data-axi) — binary `llm-data` | Same commands under the new binary name, with AXI output (TOON by default; `--json` and `--plain` for the other formats). `yaml` now has only `get`, `set`, `multiget` and `multiset`. `json` is now `json query`, and `markdown` is `markdown headers`, `section`, `frontmatter` and `tasks` (plus `codeblocks`). |
+| `llm-support fetch`, `extract-links`, `extract-relevant` | [`llm-extract-axi`](https://github.com/samestrin/llm-extract-axi) — binary `llm-extract` | The commands that reach the network or a model. `fetch` is the direct HTTP tier; `extract-links` and `extract-relevant` keep their names. |
+| `llm-support listdir` and all of `llm-filesystem` (`read-file`, `write-file`, `edit-block`, `list-directory`, `search-code`, …) | [`llm-filesystem-axi`](https://github.com/samestrin/llm-filesystem-axi) — binary `llm-filesystem` | `listdir` is now `list-directory`. The filesystem commands keep their names and are now 29 commands with AXI output. |
+| `llm-semantic` (`search`, `index`, `index-status`, `index-update`, `memory …`) | [`llm-semantic-axi`](https://github.com/samestrin/llm-semantic-axi) — binary `llm-semantic` | The semantic search and memory commands keep their names. `callers`, `refs`, `code-search`, `docs-search`, `multisearch` and `collection` were added. |
+| `llm-support` technical-debt and review commands: `td-filter`, `td-clean`, `group-td`, `td-stats`, `route-td`, `td-dedupe`, `diff-smell`, `review_direct`, `multi_review` | [`atcr`](https://github.com/samestrin/atcr) — binary `atcr` | `td-filter`, `td-clean` and `group-td` are `atcr debt filter`, `atcr debt clean` and `atcr debt group`; `td-stats` is `atcr debt dashboard`; `route-td` is `atcr debt filter --mode quick-wins` or `--mode backlog`; `td-dedupe` is `atcr dedupe` (and `atcr reconcile` merges duplicate findings before they reach the store); `diff-smell` is `atcr diff-smell`. Multi-agent review (`review_direct`, `multi_review`) is `atcr review` followed by `atcr reconcile`. |
 
-**llm-tools** is a suite of high-performance, statically compiled tools designed to be the "hands" of your AI agent. It includes a native **MCP Server** for instant integration with Claude Desktop and Gemini.
+The `llm-support` workflow and planning commands are not listed here yet, because their successor is not public. This table will name it when it is released: `init-temp`, `clean-temp`, `context …`, `args`, `plan-type`, `project-components`, `tier-classifier`, `epic-number`, `review_range`, `td-validate`, `td-matrix`, `format-td-table`, `parse-stream`, `discovery-validate`, `knowledge-audit`, `alignment-check`, `coverage-report`, `sprint-status`, `tdd-compliance`, `validate-risks`, `validate-plan`.
 
-### The "Rewrite it in Go" Effect
+These `llm-support` commands were not carried over and have no replacement: `hash`, `toml`, `extract`, `transform`, `encode`, `decode`, `analyze-deps`, `partition-work`, `summarize-dir`, `validate`, `diff`, `report`, `deps`, `prompt`, `complete`, `foreach`, `categorize-changes` and `toon`. The `yaml` subcommands `init`, `list`, `delete`, `validate`, `push` and `pop` are also gone; `llm-data` keeps `get`, `set`, `multiget` and `multiset`. `prompt`, `complete` and `foreach` were the LLM orchestration commands, and no successor tool ships them; `complete` is dropped deliberately, not pending. `toon` was the standalone TOON reader; every successor reads and writes TOON itself, with `--json` where a non-TOON format is needed.
 
-I benchmarked this against equivalent Python and Node.js implementations on a real-world codebase. The difference is _massive_.
+The pinned `llm-support` binary has 71 top-level commands. Every one of them is named in the table or in the list above.
 
-#### vs Python (llm-support)
+Install a successor from its own repository. Each one documents its installer, its command reference and its release assets there.
 
-![Python vs. Go Speed Comparison](https://vhs.charm.sh/vhs-5iqaqS4p92ubeVCeH5oQm1.gif)
+## The last binary
 
-| Operation | Action | Go (llm-support) | Python | Speedup |
-|-----------|-------------|-----|--------|---------|
-| **MCP Handshake** | **Server Initialization** | **4ms** | **408ms** | **🚀 102x** |
-| Startup | CLI Help | 6ms | 113ms | **19x** |
-| Multigrep | Search 5 keywords (150k hits) | 1.47s | 20.7s | **14x** |
-| Hash | SHA256 Verification | 6ms | 65ms | **10.8x** |
+Nothing in the Paperclip stack calls `llm-support` any more: `td-stats` reads technical-debt READMEs with `atcr debt filter`. The last `llm-tools` binary builds from [`bee4124`](https://github.com/samestrin/llm-tools/commit/bee4124384c1e407deacfe57962d82b2482718b7), `Add --axi TOON output to llm-semantic (#77)`. `main` has one later commit, `7802edf` (a fetch fix), and the latest release is `v1.8.3`.
 
-> *Benchmarks run on M4 Pro 64gb macOS Darwin (arm64), 2025-12-26.*
-
-#### vs Node.js (llm-filesystem)
-
-I ported the popular [`fast-filesystem-mcp`](https://github.com/efforthye/fast-filesystem-mcp) from TypeScript to Go to create `llm-filesystem`.
-
-| Benchmark | Go (llm-filesystem) | TypeScript (Node) | Speedup |
-|-----------|---------------------|-------------------|---------|
-| **Cold Start** | **5.2ms** | **85.1ms** | **🚀 16.5x** |
-| MCP Handshake | 40.8ms | 110.4ms | **2.7x** |
-| File Read | 49.5ms | 108.2ms | **2.2x** |
-| Directory Tree | 50.9ms | 113.7ms | **2.2x** |
-
-> *Benchmarks run on M4 Pro 64gb macOS Darwin (arm64), 2025-12-31.*
-
-### 🚫 Zero Dependency Hell
-Deploying agent tools in Python or Node is painful. You have to manage virtual environments, `node_modules`, `pip install` dependencies, and worry about version conflicts. 
-**llm-tools** is a single static binary. It works _instantly_ on any machine—no setup required.
-
-## 🤖 Standardized LLM Orchestration
-
-**llm-tools** isn't just for reading files; it's a reliability layer for your agent's cognitive functions. 
-
-Two ways to call LLMs:
-
-### `prompt` - Universal CLI Adapter
-Wraps external LLM CLIs (`gemini`, `claude`, `ollama`, `openai`, `octo`) with retries, caching, and validation:
-
-```bash
-llm-support prompt \
-  --prompt "Analyze this error log" \
-  --llm gemini \
-  --retries 3 \
-  --cache \
-  --min-length 50
-```
-
-### `complete` - Direct API Access
-Calls OpenAI-compatible APIs directly without external binaries:
-
-```bash
-# Uses OPENAI_API_KEY, OPENAI_BASE_URL, OPENAI_MODEL
-llm-support complete \
-  --prompt "Explain this code" \
-  --system "You are a senior engineer" \
-  --temperature 0.3
-```
-
-## ⚡ Advanced Workflows
-
-### Parallel Batch Processing (`foreach`)
-Run prompts across thousands of files in parallel without writing a loop script. Perfect for migrations, code reviews, or documentation generation.
-
-```bash
-# Review all Go files in parallel (4 concurrent workers)
-llm-support foreach \
-  --glob "src/**/*.go" \
-  --template templates/code-review.md \
-  --llm claude \
-  --parallel 4 \
-  --output-dir ./reviews
-```
-
-## 🚀 Quick Start
-
-### Pre-built Binaries
-
-Recommended: [Download the latest binary](https://github.com/samestrin/llm-tools/releases) for your OS. No dependencies required.
-
-| Platform | Download |
-|----------|----------|
-| macOS (Apple Silicon) | [llm-tools-darwin-arm64.tar.gz](releases/v1.0.0/llm-tools-darwin-arm64.tar.gz) |
-| macOS (Intel) | [llm-tools-darwin-amd64.tar.gz](releases/v1.0.0/llm-tools-darwin-amd64.tar.gz) |
-| Linux (AMD64) | [llm-tools-linux-amd64.tar.gz](releases/v1.0.0/llm-tools-linux-amd64.tar.gz) |
-| Windows | [llm-tools-windows-amd64.zip](releases/v1.0.0/llm-tools-windows-amd64.zip) |
-
-### Installation (Go)
-
-```bash
-go install github.com/samestrin/llm-tools/cmd/llm-support@latest
-go install github.com/samestrin/llm-tools/cmd/llm-filesystem@latest
-go install github.com/samestrin/llm-tools/cmd/llm-semantic@latest
-```
-
-## 💡 Common Recipes
-
-See what's possible with a single line of code:
-
-```bash
-# Find all TODOs and FIXMEs (Fast grep)
-llm-support grep "TODO|FIXME" . -i -n
-
-# Show project structure (3 levels deep)
-llm-support tree --path . --depth 3
-
-# Search for multiple definitions in parallel (Token optimized)
-llm-support multigrep --path src/ --keywords "handleSubmit,validateForm" -d
-
-# Extract data from JSON without jq
-llm-support json query response.json ".users[0]"
-
-# Calculate values safely
-llm-support math "round(42/100 * 75, 2)"
-
-# Generate config from template
-llm-support template config.tpl --var domain=example.com --var port=8080
-
-# Hash all Go files (Integrity check)
-llm-support hash internal/**/*.go -a sha256
-
-# Count completed tasks in a sprint plan
-llm-support count --mode checkboxes --path sprint/plan.md -r
-
-# Detect project stack
-llm-support detect --path .
-
-# Extract only relevant context (AI-filtered) - works with files, dirs, and URLs
-llm-support extract-relevant --path docs/ --context "Authentication Config"
-llm-support extract-relevant --path https://docs.example.com --context "API keys"
-
-# Fetch a URL as Markdown, with proxy + FlareSolverr fallback (JS via --via flaresolverr)
-llm-support fetch https://example.com --format markdown
-
-# Extract and rank links from any webpage (heuristic scoring)
-llm-support extract-links --url https://example.com/docs --json
-
-# Extract links with LLM-based relevance scoring
-llm-support extract-links --url https://example.com/docs --context "authentication" --json
-
-# Summarize directory content for context window (Token optimized)
-llm-support summarize-dir src/ --format outline --max-tokens 2000
-
-# Batch process files with a template (LLM-driven)
-llm-support foreach --files "*.ts" --template refactor.md --parallel 4
-```
-
-## 📚 Documentation
-
-Detailed references for all 40+ commands:
-
-*   **[llm-support Commands](docs/llm-support-commands.md)** - File ops, search, analysis, and data processing.
-*   **[llm-filesystem Commands](docs/llm-filesystem-commands.md)** - High-performance filesystem operations (drop-in replacement for fast-filesystem-mcp).
-*   **[llm-semantic Commands](docs/llm-semantic-commands.md)** - Semantic code search with local embeddings.
-*   **[MCP Setup Guide](docs/MCP_SETUP.md)** - Integration with Claude Desktop & Gemini.
-*   **[Quick Reference](docs/quick-reference.md)** - Cheat sheet.
-
-## 🧠 How It Works
-
-**The Loop:**
-1. Agent receives a task.
-2. `llm-support` provides fast codebase context (files, structure, search results).
-3. `llm-semantic memory` recalls past decisions ("Use Jest, not Mocha") to prevent regression.
-4. Agent generates code with full context.
-
-```mermaid
-sequenceDiagram
-    participant U as 👤 User
-    participant A as 🤖 Agent
-    participant S as ⚡ Support
-    participant M as 🧠 Memory
-    participant C as 📂 Codebase
-
-    U->>A: /execute-sprint
-    
-    rect rgb(30, 30, 30)
-        note right of A: Fast Context
-        A->>S: multiexists, count, report
-        S-->>A: ✓ Context Loaded (22ms)
-    end
-    
-    rect rgb(50, 20, 20)
-        note right of A: Long-Term Memory
-        A->>M: memory search
-        M-->>A: ⚠ RECALL: "Use Jest"
-    end
-
-    A->>C: TDD Implementation (using Jest)
-```
-
-## License
-
-[MIT License](LICENSE)
